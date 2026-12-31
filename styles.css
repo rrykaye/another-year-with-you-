@@ -238,6 +238,7 @@ h1:focus, h2:focus { outline: none; }
   display: grid;
   position: relative;
   z-index: 1;
+  text-transform: none;
   width: 91cqw;
   padding: 5cqw 5cqw 5cqw 8cqw;
   border-radius: 1.3cqw;
