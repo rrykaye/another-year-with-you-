@@ -227,6 +227,7 @@ h1:focus, h2:focus { outline: none; }
   box-shadow: 0 10px 25px #113e4d42;
   text-align: left;
   font-size: max(14px, 4.18cqw);
+  font-style: italic;
   line-height: var(--letter-line);
 }
 .letter::before {
