@@ -47,7 +47,6 @@ function goBack() {
 }
 
 back.addEventListener("click", goBack);
-document.querySelector("#previous-letter").addEventListener("click", goBack);
 
 restart.addEventListener("click", () => {
   visitedPages.splice(1);

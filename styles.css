@@ -22,7 +22,6 @@
 
 :root {
   color-scheme: light;
-  --primary: #00838a;
   font-family: "Glacial Indifference", "Century Gothic", sans-serif;
   font-synthesis: none;
   color: #fff;
@@ -286,21 +285,9 @@ h1:focus, h2:focus { outline: none; }
   overflow: hidden;
   clip-path: inset(50%);
 }
-.letter-nav { display: flex; justify-content: center; gap: 3cqw; margin-top: 5cqw; }
-.letter-arrow {
-  display: grid;
-  place-items: center;
-  width: max(44px, 11cqw);
-  aspect-ratio: 1;
-  border: 1px solid var(--primary);
-  border-radius: 35%;
-  color: var(--primary);
-  background: transparent;
-}
-.letter-arrow:hover { background: #00838a14; }
-.letter-arrow svg { width: 55%; fill: currentColor; }
-.letter-arrow:disabled { opacity: .45; cursor: default; background: transparent; }
-.letter.is-emerging .letter-nav { visibility: hidden; }
+.letter-next { justify-self: center; margin-top: 5cqw; font-style: normal; }
+.letter-next:disabled { opacity: .45; cursor: default; transform: none; box-shadow: none; }
+.letter.is-emerging .letter-next { visibility: hidden; }
 .typed-letter::after, .type-live.is-active::after {
   content: "";
   display: inline-block;
