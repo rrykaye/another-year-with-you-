@@ -278,11 +278,11 @@ function typeCharacters(characters, write, finish) {
       finish();
       return;
     }
-    const pause = /[.!?…]/.test(character) ? 175 : /[,\n]/.test(character) ? 100 : 0;
-    timer = window.setTimeout(tick, 19 + Math.random() * 23 + pause);
+    const pause = /[.!?…]/.test(character) ? 65 : /[,\n]/.test(character) ? 35 : 0;
+    timer = window.setTimeout(tick, 10 + Math.random() * 10 + pause);
   }
 
-  if (characters.length) timer = window.setTimeout(tick, 90);
+  if (characters.length) timer = window.setTimeout(tick, 45);
   else finish();
   return () => window.clearTimeout(timer);
 }
@@ -379,8 +379,8 @@ function finishReveal() {
   const signatureText = signature.appendChild(document.createTextNode(""));
   typedLetter.replaceChildren(body);
   const startedAt = performance.now();
-  const bodyDuration = Math.min(8100, letterBody.length * 24);
-  const signatureDuration = Math.min(450, letterSignature.length * 24);
+  const bodyDuration = Math.min(3300, letterBody.length * 13);
+  const signatureDuration = Math.min(360, letterSignature.length * 13);
   let count = 0;
   let lastUpdate = 0;
   let typingFrame;
