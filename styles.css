@@ -277,7 +277,9 @@ h1:focus, h2:focus { outline: none; }
   background-attachment: local;
 }
 .letter-lines::-webkit-scrollbar { display: none; }
-.letter p { grid-area: 1 / 1; align-self: start; white-space: pre-wrap; }
+.letter-lines > div { grid-area: 1 / 1; align-self: start; }
+.letter p { white-space: pre-wrap; }
+.letter-signature { margin-top: var(--letter-line); text-align: right; }
 .letter.is-emerging #letter-message { color: transparent; }
 .letter.is-typing #letter-message {
   position: absolute;
@@ -289,7 +291,7 @@ h1:focus, h2:focus { outline: none; }
 .letter-next { justify-self: center; margin-top: 5cqw; font-style: normal; }
 .letter-next:disabled { opacity: .45; cursor: default; transform: none; box-shadow: none; }
 .letter.is-emerging .letter-next { visibility: hidden; }
-.typed-letter::after, .type-live.is-active::after {
+.typed-letter p:last-child::after, .type-live.is-active::after {
   content: "";
   display: inline-block;
   height: 1em;
@@ -401,7 +403,7 @@ h1:focus, h2:focus { outline: none; }
 .top-action:hover { background: #235b60aa; }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen, .intro .button, .letter.is-emerging, .typed-letter::after, .type-live::after { animation: none; }
+  .screen, .intro .button, .letter.is-emerging, .typed-letter p:last-child::after, .type-live::after { animation: none; }
   .button, .envelope-flap, .envelope-seal { transition: none; }
   .button:hover, .button:active { transform: none; }
   .photo-tile { animation: none; }

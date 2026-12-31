@@ -88,10 +88,15 @@ const letterPhotoIds = [
   9622, 9623, 9624, 9625, 9626, 9628, 9629, 9630, 9631, 9634,
   9635, 9636, 9638, 9639, 9640,
 ];
+const couplePhotoIds = [
+  9607, 9614, 9616, 9620, 9622, 9623, 9624, 9625,
+  9626, 9628, 9629, 9630, 9631, 9634, 9636,
+];
 const tileColumns = 6;
 const tileRows = 7;
 const tileCount = tileColumns * tileRows;
-const tileWidths = [10, 17, 8, 22, 13, 12, 25, 9, 16, 11, 19];
+const coupleTileWidths = [18, 24, 21, 27, 20];
+const smallTileWidths = [8, 11, 9, 12, 10];
 const outroPile = [
   [50, 50, 37], [23, 44, 35], [77, 56, 35],
   [78, 43, 35], [22, 57, 35], [50, 39, 32], [50, 61, 32],
@@ -111,11 +116,17 @@ async function addPhotoTile() {
   const position = isOutro ? index % tileCount : index * 17 % tileCount;
   const column = position % tileColumns;
   const row = Math.floor(position / tileColumns);
+  const cycle = Math.floor(index / tileCount);
+  const isPilePhoto = isOutro && position < outroPile.length;
+  const backgroundIndex = isOutro ? index - (cycle + 1) * outroPile.length : index;
+  const id = isPilePhoto ? couplePhotoIds[(cycle * outroPile.length + position) % couplePhotoIds.length]
+    : letterPhotoIds[backgroundIndex % letterPhotoIds.length];
+  const widths = couplePhotoIds.includes(id) ? coupleTileWidths : smallTileWidths;
   let left = (column + .5) / tileColumns * 100 + (position % 3 - 1) * 2.4;
   let top = (row + .5) / tileRows * 100 + (position % 4 - 1.5) * 1.4;
-  let width = tileWidths[position % tileWidths.length];
+  let width = widths[position % widths.length];
   if (isOutro) {
-    if (position < outroPile.length) {
+    if (isPilePhoto) {
       [left, top, width] = outroPile[position];
     } else {
       const edgeSlot = (position - outroPile.length) * 13 % (tileCount - outroPile.length);
@@ -125,7 +136,7 @@ async function addPhotoTile() {
     }
   }
   const photo = new Image();
-  photo.alt = isOutro ? "memory photo " + (index % letterPhotoIds.length + 1) : "";
+  photo.alt = isOutro ? "memory photo " + (letterPhotoIds.indexOf(id) + 1) : "";
   photo.decoding = "async";
   photo.draggable = false;
   photo.className = "photo-tile";
@@ -138,7 +149,7 @@ async function addPhotoTile() {
   photo.style.setProperty("--tile-width", width + "cqw");
   photo.style.setProperty("--tile-tilt", (position % 7 - 3) * 2 + "deg");
   photo.style.zIndex = width;
-  photo.src = "photos/letter/" + letterPhotoIds[index % letterPhotoIds.length] + ".webp";
+  photo.src = "photos/letter/" + id + ".webp";
   try {
     await photo.decode();
   } catch {
@@ -231,8 +242,9 @@ const letter = document.querySelector("#letter");
 const letterMessage = document.querySelector("#letter-message");
 const letterLines = document.querySelector(".letter-lines");
 const nextLetter = document.querySelector("#next-letter");
-const letterCharacters = Array.from(letterMessage.textContent.trim());
-const typedLetter = document.createElement("p");
+const [letterBody, letterSignature] = [...letterMessage.children].map(part => Array.from(part.textContent.trim()));
+const letterLength = letterBody.length + letterSignature.length;
+const typedLetter = document.createElement("div");
 typedLetter.className = "typed-letter";
 typedLetter.setAttribute("aria-hidden", "true");
 typedLetter.hidden = true;
@@ -360,23 +372,35 @@ function finishReveal() {
   letter.classList.add("is-typing");
   nextLetter.disabled = true;
   typedLetter.hidden = false;
-  const text = document.createTextNode("");
-  typedLetter.replaceChildren(text);
+  const body = document.createElement("p");
+  const signature = document.createElement("p");
+  signature.className = "letter-signature";
+  const bodyText = body.appendChild(document.createTextNode(""));
+  const signatureText = signature.appendChild(document.createTextNode(""));
+  typedLetter.replaceChildren(body);
   const startedAt = performance.now();
-  const duration = Math.min(8500, letterCharacters.length * 24);
+  const bodyDuration = Math.min(8100, letterBody.length * 24);
+  const signatureDuration = Math.min(450, letterSignature.length * 24);
   let count = 0;
   let lastUpdate = 0;
   let typingFrame;
 
   function renderLetter(now) {
-    const progress = Math.min(1, Math.max(0, now - startedAt) / duration);
-    if (now - lastUpdate >= 32 || progress === 1) {
-      const nextCount = Math.floor(progress * letterCharacters.length);
-      if (nextCount > count) text.appendData(letterCharacters.slice(count, nextCount).join(""));
+    const elapsed = Math.max(0, now - startedAt);
+    const finished = elapsed >= bodyDuration + signatureDuration;
+    if (now - lastUpdate >= 32 || finished) {
+      const nextCount = elapsed < bodyDuration
+        ? Math.floor(elapsed / bodyDuration * letterBody.length)
+        : Math.min(letterLength, letterBody.length + Math.floor((elapsed - bodyDuration) / signatureDuration * letterSignature.length));
+      if (count < letterBody.length) bodyText.appendData(letterBody.slice(count, nextCount).join(""));
+      if (nextCount > letterBody.length) {
+        if (!signature.parentElement) typedLetter.append(signature);
+        signatureText.appendData(letterSignature.slice(Math.max(0, count - letterBody.length), nextCount - letterBody.length).join(""));
+      }
       count = nextCount;
       lastUpdate = now;
     }
-    if (progress === 1) completeTyping();
+    if (finished) completeTyping();
     else typingFrame = requestAnimationFrame(renderLetter);
   }
 
