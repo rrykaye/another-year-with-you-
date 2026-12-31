@@ -25,7 +25,9 @@ function showPage(index) {
   pages[index].querySelector("h1, h2").focus({ preventScroll: true });
   window.scrollTo(0, 0);
   if (pages[index].matches("[data-type-card]")) startCardTyping(pages[index]);
-  updateLetterPopups(pages[index].matches(".letter-step"));
+  const photoMode = pages[index].matches(".finale-note") ? "outro"
+    : pages[index].matches(".letter-step") ? "letter" : "";
+  updatePhotoPopups(photoMode);
   if (canvasSize) refreshFireworks();
   if (index >= 7) launchFireworks();
 }
@@ -81,6 +83,7 @@ const canvas = document.querySelector("#fireworks");
 const context = canvas.getContext("2d");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const letterPopups = document.querySelector("#letter-popups");
+const outroHint = document.querySelector("#outro-hint");
 const letterPhotoIds = [
   9607, 9608, 9609, 9610, 9611, 9612, 9613, 9614, 9616, 9620,
   9622, 9623, 9624, 9625, 9626, 9628, 9629, 9630, 9631, 9634,
@@ -90,24 +93,49 @@ const tileColumns = 6;
 const tileRows = 7;
 const tileCount = tileColumns * tileRows;
 const tileWidths = [10, 17, 8, 22, 13, 12, 25, 9, 16, 11, 19];
+const outroPile = [
+  [50, 50, 37], [23, 44, 35], [77, 56, 35],
+  [78, 43, 35], [22, 57, 35], [50, 39, 32], [50, 61, 32],
+];
 const photoTiles = [];
 let popupTimer;
 let nextPhotoTile = 0;
 let photoTileRun = 0;
+let activePhotoMode = "";
+let draggedPhoto;
+let topPhotoLayer = 100;
 
 async function addPhotoTile() {
   const index = nextPhotoTile++;
   const run = photoTileRun;
-  const position = index * 17 % tileCount;
+  const isOutro = activePhotoMode === "outro";
+  const position = isOutro ? index % tileCount : index * 17 % tileCount;
   const column = position % tileColumns;
   const row = Math.floor(position / tileColumns);
-  const width = tileWidths[position % tileWidths.length];
+  let left = (column + .5) / tileColumns * 100 + (position % 3 - 1) * 2.4;
+  let top = (row + .5) / tileRows * 100 + (position % 4 - 1.5) * 1.4;
+  let width = tileWidths[position % tileWidths.length];
+  if (isOutro) {
+    if (position < outroPile.length) {
+      [left, top, width] = outroPile[position];
+    } else {
+      const edgeSlot = (position - outroPile.length) * 13 % (tileCount - outroPile.length);
+      const edgeRow = Math.floor(edgeSlot / tileColumns);
+      left = (edgeSlot % tileColumns + .5) / tileColumns * 100;
+      top = edgeRow < 3 ? 9 + edgeRow * 9 : 74 + (edgeRow - 3) * 8;
+    }
+  }
   const photo = new Image();
-  photo.alt = "";
+  photo.alt = isOutro ? "memory photo " + (index % letterPhotoIds.length + 1) : "";
   photo.decoding = "async";
+  photo.draggable = false;
   photo.className = "photo-tile";
-  photo.style.setProperty("--tile-left", ((column + .5) / tileColumns * 100 + (position % 3 - 1) * 2.4) + "%");
-  photo.style.setProperty("--tile-top", ((row + .5) / tileRows * 100 + (position % 4 - 1.5) * 1.4) + "%");
+  if (isOutro) {
+    photo.tabIndex = 0;
+    photo.setAttribute("aria-describedby", "photo-keyboard-help");
+  }
+  photo.style.setProperty("--tile-left", left + "%");
+  photo.style.setProperty("--tile-top", top + "%");
   photo.style.setProperty("--tile-width", width + "cqw");
   photo.style.setProperty("--tile-tilt", (position % 7 - 3) * 2 + "deg");
   photo.style.zIndex = width;
@@ -118,19 +146,27 @@ async function addPhotoTile() {
     return;
   }
   if (run !== photoTileRun) return;
-  if (photoTiles[position]) photoTiles[position].replaceWith(photo);
+  const previous = photoTiles[position];
+  if (previous?.classList.contains("is-moved") || previous === document.activeElement) return;
+  if (previous) previous.replaceWith(photo);
   else letterPopups.append(photo);
   photoTiles[position] = photo;
 }
 
-function updateLetterPopups(visible) {
+function updatePhotoPopups(mode) {
   window.clearInterval(popupTimer);
+  activePhotoMode = mode;
   photoTileRun++;
   nextPhotoTile = 0;
+  topPhotoLayer = 100;
+  draggedPhoto = undefined;
   photoTiles.length = 0;
   letterPopups.replaceChildren();
-  letterPopups.hidden = !visible;
-  if (!visible) return;
+  letterPopups.hidden = !mode;
+  letterPopups.classList.toggle("is-outro", mode === "outro");
+  letterPopups.setAttribute("aria-hidden", String(mode !== "outro"));
+  outroHint.hidden = mode !== "outro";
+  if (!mode) return;
 
   if (reducedMotion.matches) {
     for (let position = 0; position < tileCount; position++) addPhotoTile();
@@ -141,7 +177,54 @@ function updateLetterPopups(visible) {
 }
 
 reducedMotion.addEventListener("change", () => {
-  if (!letterPopups.hidden) updateLetterPopups(true);
+  if (activePhotoMode) updatePhotoPopups(activePhotoMode);
+});
+
+function raisePhoto(photo) {
+  photo.classList.add("is-moved");
+  photo.style.zIndex = topPhotoLayer++;
+}
+
+function movePhoto(photo, x, y) {
+  const { clientWidth: width, clientHeight: height } = letterPopups;
+  const left = Math.min(width - 14, Math.max(14, x));
+  const top = Math.min(height - 14, Math.max(14, y));
+  photo.style.setProperty("--tile-left", left / width * 100 + "%");
+  photo.style.setProperty("--tile-top", top / height * 100 + "%");
+}
+
+letterPopups.addEventListener("pointerdown", event => {
+  const photo = event.target.closest(".photo-tile");
+  if (activePhotoMode !== "outro" || !photo || event.button !== 0 || draggedPhoto) return;
+  raisePhoto(photo);
+  photo.classList.add("is-dragging");
+  photo.setPointerCapture(event.pointerId);
+  draggedPhoto = {
+    photo, pointerId: event.pointerId,
+    x: photo.offsetLeft - event.clientX,
+    y: photo.offsetTop - event.clientY,
+  };
+});
+
+letterPopups.addEventListener("pointermove", event => {
+  if (draggedPhoto?.pointerId !== event.pointerId) return;
+  movePhoto(draggedPhoto.photo, event.clientX + draggedPhoto.x, event.clientY + draggedPhoto.y);
+});
+
+letterPopups.addEventListener("lostpointercapture", event => {
+  if (draggedPhoto?.pointerId !== event.pointerId) return;
+  draggedPhoto.photo.classList.remove("is-dragging");
+  draggedPhoto = undefined;
+});
+
+const photoArrowOffsets = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] };
+letterPopups.addEventListener("keydown", event => {
+  const photo = event.target.closest(".photo-tile");
+  const offset = photoArrowOffsets[event.key];
+  if (activePhotoMode !== "outro" || !photo || !offset) return;
+  event.preventDefault();
+  raisePhoto(photo);
+  movePhoto(photo, photo.offsetLeft + offset[0], photo.offsetTop + offset[1]);
 });
 
 const openLetter = document.querySelector("#open-letter");
@@ -413,7 +496,7 @@ function draw(now) {
       burst(width * .52, height * .12, size * .68, .44, 1 - progress, "#ffc5c9");
     }
   }
-  if (!reducedMotion.matches && letterPopups.hidden) frame = requestAnimationFrame(draw);
+  if (!reducedMotion.matches && activePhotoMode !== "letter") frame = requestAnimationFrame(draw);
 }
 
 function refreshFireworks() {
