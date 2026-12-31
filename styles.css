@@ -220,6 +220,7 @@ h1:focus, h2:focus { outline: none; }
 .memory h2 { font-size: max(16px, 4.7cqw); }
 .memory p { max-width: 27ch; }
 .memory .button { margin-top: .5cqw; font-style: normal; }
+.finale-choice p { margin-top: 3.15cqw; }
 .polaroid {
   width: 69cqw;
   height: 76.5cqw;
