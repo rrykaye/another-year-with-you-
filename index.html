@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d6f76">
+  <title>Happy New Year, Carlo ♡</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <main class="postcard">
+    <canvas id="fireworks" aria-hidden="true"></canvas>
+    <div class="letter-popups" id="letter-popups" aria-hidden="true" hidden></div>
+    <header class="postcard-controls">
+      <button class="back back-top" id="back" type="button" hidden>← Back</button>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Play song">▶</button>
+      <div class="player" id="player" hidden>
+        <span class="record" aria-hidden="true"></span>
+        <div class="track">
+          <span>I’ll Be</span><small>Edwin McCain</small>
+          <a class="track-link" id="track-link" href="https://music.apple.com/us/song/80002017" target="_blank" rel="noopener noreferrer" hidden>Listen on Apple Music</a>
+        </div>
+        <button class="play" id="play" type="button" aria-label="Play song" aria-pressed="false">▶</button>
+        <audio id="song" preload="none"></audio>
+      </div>
+      <input id="song-file" type="file" accept=".mp3,audio/mpeg" hidden>
+      <span class="visually-hidden" id="audio-status" role="status"></span>
+    </header>
+
+    <div class="stage">
+      <section class="screen intro" data-page>
+        <h1 tabindex="-1">here’s to another year w you! :)</h1>
+        <div class="countdown" role="group" aria-label="Countdown to New Year in Manila">
+          <div><strong id="days">00</strong><small>days</small></div>
+          <div><strong id="hours">00</strong><small>hours</small></div>
+          <div><strong id="minutes">00</strong><small>minutes</small></div>
+          <div><strong id="seconds">00</strong><small>seconds</small></div>
+        </div>
+        <p>i have a little something for you lovey!</p>
+        <button class="button button-light" type="button" data-go="1">okie!</button>
+      </section>
+
+      <section class="screen paper" data-page hidden>
+        <div class="portrait" data-photo="question" aria-hidden="true">♡</div>
+        <h2 tabindex="-1">are u willing to spend your 2027<br>w me? :)</h2>
+        <div class="choices">
+          <button class="button" type="button" data-go="2">ofcourse :*</button>
+          <button class="button button-light" type="button" data-go="3">hmmm :/</button>
+        </div>
+      </section>
+
+      <section class="screen paper" data-page hidden>
+        <div class="portrait" data-photo="yes" aria-hidden="true">♡</div>
+        <h2 tabindex="-1">yay! aba dapat lang hsdjahkdsajk, so, before we begin another chapter...</h2>
+        <button class="button" type="button" data-go="4">ano ’yan ha</button>
+      </section>
+
+      <section class="screen paper" data-page hidden>
+        <div class="portrait" data-photo="maybe" aria-hidden="true">♡</div>
+        <h2 tabindex="-1">ay ganon? sige pero wala ka pa ring choice bwahahaha okay let’s proceed!</h2>
+        <button class="button" type="button" data-go="4">okieeeee</button>
+      </section>
+
+      <section class="screen paper appreciation" data-page data-type-card hidden>
+        <h2 tabindex="-1" data-type>Before we start another chapter, I have a little letter for you.</h2>
+        <p data-type>So let me take a moment to appreciate the only one person who really made my 2026 more special.</p>
+        <p data-type>Siyempre ikaw ’yun, mahal. Hehe.</p>
+        <button class="button button-wide" type="button" data-go="5">papayagan mo ba ako, next!</button>
+      </section>
+
+      <section class="screen paper memory" data-page data-type-card hidden>
+        <h2 tabindex="-1" data-type>In all the little moments,<br>it was always you.</h2>
+        <figure class="polaroid">
+          <div class="photo" data-photo="memory.jpg" data-alt="A favorite memory with Carlo"></div>
+        </figure>
+        <p data-type>I choose to live these moments with you all over again.</p>
+        <button class="button button-wide" type="button" data-go="6">Next, baby</button>
+      </section>
+
+      <section class="screen letter-step" data-page hidden>
+        <h2 class="visually-hidden" tabindex="-1">letter for carlo</h2>
+        <button class="envelope" id="open-letter" type="button" aria-controls="letter">
+          <span class="envelope-art" aria-hidden="true">
+            <span class="envelope-flap"></span>
+            <span class="envelope-seal" data-photo="seal.jpg">♡</span>
+          </span>
+          <span>tap to open your letter</span>
+        </button>
+        <article class="letter" id="letter" hidden>
+          <time datetime="2027-01-01">01.01.2027</time>
+          <div class="letter-lines" tabindex="0" role="region" aria-label="Letter text">
+            <p id="letter-message" tabindex="-1">happy new year to my dearest love love! ♡
+
+hi, mahal!
+
+happy happy new year pooo! i hope na naging masaya po yung pagsalubong mo sa bagong taon hehe. i'm also looking forward sa kung ano yung naghihintay sa atin and kung ano yung mga nakaprepare na plans ni Lord for us this year.
+
+ang daming nangyari nitong 2026, no? literal na it's such a roller coaster journey for us. ang daming ups and downs, may iyakan, tawanan, tampuhan, galitan, and all. sinubok talaga tayo ng taon na 'to and alam kong masusubukan pa tayo sa mga susunod na taon, especially now na ibang journey na rin yung itetake ko.
+
+but yeah, i just wanna say thank you, mahal.
+
+thank you for supporting me throughout my journey as a student. for always finding ways na mapagaan yung mga pinagdadaanan ko sa buhay. kahit may mga times na halos wala na akong time for you, you still choose to understand me despite everything. and i appreciate that so so much, mahal.
+
+that's why i'm also doing my best na makapagprovide sa relationship na 'to kasi dalawa naman tayo rito ih. hindi lang dapat ikaw yung nagbibigay and nageeffort just because ikaw yung lalaki sa relationship natin. i also want you to feel na you're loved, appreciated, and supported. and sana kahit sa mga maliliit na bagay, napafeel ko rin 'yon sa'yo nitong nakaraang taon.
+
+as 2026 ends, parang kasabay na rin nitong nagtatapos yung pagiging student ko. i'm finally done with my second sem and graduation na lang yung hinihintay ko. hindi ko pa alam kung ano yung naghihintay sa akin after nito pero i just wanna say na i'll continue doing my best para mas magwork pa 'tong relationship natin and makabawi rin ako sa mga sacrifices na ginawa mo for me and for us.
+
+naiiyak na me habang ginagawa 'to what the fuck hahahahahaha. pero tears of joy naman siya at some point huhu.
+
+i appreciate every little thing you do for me, love love. as in lahat talaga. you deserve all the love and effort na narereceive mo, not just from me but also from the people around you.
+
+and mahal, alam ko namang hindi rin naging madali yung journey na 'to for you. ayoko na siyang isa-isahin kasi alam ko rin naman yung mga pinagdadaanan mo right now. but i hope na we can move forward together and start this new chapter of our lives na binigay sa atin ni Lord.
+
+naniniwala naman ako na lahat ng 'to may reason ih. kung bakit tayo nandito ngayon, kung bakit may mga bagay na hindi pa Niya binibigay sa atin, and kung bakit hindi ka pa Niya nilalagay sa situation na gusto mong mapuntahan.
+
+you're such a good man and you have such a kind soul, baby. alam kong at some point siguro nagdadoubt ka na rin, pero i vvv much admire you kasi despite everything, you still choose to believe in Him. grateful pa rin tayo kasi healthy tayong lahat and nandito pa rin tayo.
+
+and sana, mahal, sabay na rin nating iwan yung mga masasakit na nangyari sa atin nitong nakaraang taon, pati yung mga taong nagbigay sa atin ng hindi ganong magandang experiences. i guess we should also start learning how to let go and forgive. idk, maybe that's just how they are and wala na rin naman tayong magagawa roon ih. hayaan na lang natin sila, mahal. hindi na natin kailangang dalhin pa lahat ng sama ng loob ngayong bagong taon.
+
+and one thing din pala, love love. sana magkaroon ka rin po ng space and courage to tell your family how you really feel and to be honest with them about the things na matagal mo nang kinikimkim. naniniwala naman ako na maiintindihan ka rin nila, mahal. hindi man agad, and maybe they will react, overreact, or what. we should expect na possible rin 'yon, pero i believe na at some point, maiintindihan ka rin nila.
+
+i really want you to do that for yourself, love love. kasi gusto ko rin na kahit papaano gumaan yung nararamdaman mo. feeling ko rin kasi na baka doon mo mahanap yung sagot sa ilan sa mga tanong na meron ka hanggang ngayon.
+
+sinasabi ko na rin po 'to ngayon kasi i want you to have a fresh start, mahal. gusto ko rin na magkaroon ka ng peace of mind and hindi mo kailangang sarilinin palagi yung mga nararamdaman mo. pero nasa sa'yo pa rin naman po yung decision kung kailan ka ready, ha? i don't wanna pressure you into doing anything. whatever you decide, i'm always here for you, love love. i will always be here.
+
+let's just focus on ourselves, on each other, and on the things that we still wanna achieve in life. let's start another journey together, love love. alam ko namang hindi ganon kadali maglet go and magsimula ulit, but let's try and see where this journey will take us. no need to rush anything naman hehe.
+
+and pleaseee, huwag ka pong mag-alala, love love. kasama mo ako sa journey na 'to ha? sabay tayong maghahanap ng work, sabay tayong makakahanap ng work, sabay tayong uunlad, sabay tayong aangat. you will always have me by your side, love love. hindi lang kapag okay ang lahat, pati rin sa mga panahong nahihirapan tayo.
+
+magiging okay din lahat, mahal. hindi man natin alam kung paano or kailan pero naniniwala akong may magandang naghihintay sa atin.
+
+alam ko naman na itong relationship na 'to is full of love and sana patuloy lang nating alagaan kung anong meron tayo. lahat naman ng ginagawa ko for you is out of love, wala akong hinihintay na kapalit. gusto ko lang talaga na maging masaya ka and makita kang unti-unting naaachieve yung mga pangarap mo sa buhay.
+
+and liek, whenever i think about my future, kasama ka talaga roon ih. i'm looking forward sa kung hanggang saan pa tayo makakarating together. yung tipong someday babalikan na lang natin lahat ng pinagdadaanan natin ngayon tapos matatawa na lang tayo kasi nalampasan din pala natin lahat hehe.
+
+i don't just want another year with you, mahal. i really really want you until the end, love love.
+
+thank you for making my 2026 so full of love. and thank you kasi may another year na naman ako to love youuu.
+
+happy happy new year po, my baby!
+
+proud na proud po ako sa'yo ha? sobra sobra. sana alam mo 'yon palagi.
+
+i love you vvv much, mahal. more than you know.
+
+more years with you pleaseee! ♡
+
+with all my love,
+your love love, kaye</p>
+          </div>
+          <nav class="letter-nav" aria-label="Letter navigation">
+            <button class="letter-arrow" id="previous-letter" type="button" aria-label="Previous card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 3 12l8 8v-5h9V9h-9z"/></svg></button>
+            <button class="letter-arrow" id="next-letter" type="button" data-go="7" aria-label="Next card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 4 8 8-8 8v-5H4V9h9z"/></svg></button>
+          </nav>
+        </article>
+      </section>
+
+      <section class="screen paper memory" data-page hidden>
+        <h2 tabindex="-1">Happy New Year, babe!</h2>
+        <figure class="polaroid">
+          <div class="photo" data-photo="new-year.jpg" data-alt="Kaye and Carlo"></div>
+        </figure>
+        <p>Can we make this year a happy year?</p>
+        <button class="button button-wide" type="button" data-go="8">Sure, babe!</button>
+      </section>
+
+      <section class="screen paper finale-note" data-page hidden>
+        <span aria-hidden="true">♡</span>
+        <h2 tabindex="-1">I love you, Carlo.</h2>
+        <p>Happy 2027!</p>
+      </section>
+    </div>
+
+  </main>
+  <footer class="postcard-bottom">
+    <button class="back" id="restart" type="button" hidden>Start over ↺</button>
+  </footer>
+</body>
+</html>
