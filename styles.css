@@ -37,14 +37,10 @@ button:focus-visible { outline: 2px solid #e8a938; outline-offset: 3px; }
 h1, h2, p, figure { margin: 0; }
 h1:focus, h2:focus { outline: none; }
 
-.postcard,
-.postcard-bottom {
+.postcard {
   width: min(100%, 430px);
   margin-inline: auto;
   text-transform: lowercase;
-}
-
-.postcard {
   container-type: inline-size;
   isolation: isolate;
   position: relative;
@@ -54,7 +50,7 @@ h1:focus, h2:focus { outline: none; }
 }
 
 @media (min-width: 500px) {
-  .postcard, .postcard-bottom { width: clamp(300px, calc((100svh - 32px) * .49), 430px); }
+  .postcard { width: clamp(300px, calc((100svh - 32px) * .49), 430px); }
   .postcard { margin-top: 16px; border-radius: 24px; }
 }
 
@@ -394,18 +390,27 @@ h1:focus, h2:focus { outline: none; }
   white-space: nowrap;
 }
 
-.postcard-bottom { display: flex; justify-content: space-between; }
-.back { min-height: 44px; padding-inline: 12px; border: 0; color: #fff; background: transparent; font-size: .88rem; }
-.back-top {
+.top-actions {
   position: absolute;
   z-index: 3;
   top: calc(env(safe-area-inset-top) + 12px);
   left: max(4cqw, env(safe-area-inset-left));
-  border-radius: 100px;
-  background: #235b6059;
+  right: max(4cqw, env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
 }
-.back-top:hover { background: #235b60aa; }
-#restart { margin-left: auto; }
+.top-action {
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 100px;
+  color: #fff;
+  background: #235b6059;
+  font-size: .88rem;
+  pointer-events: auto;
+}
+.top-action:hover { background: #235b60aa; }
 
 @media (prefers-reduced-motion: reduce) {
   .screen, .intro .button, .letter.is-emerging, .typed-letter::after, .type-live::after { animation: none; }

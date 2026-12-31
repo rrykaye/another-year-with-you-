@@ -21,7 +21,7 @@ function showPage(index) {
     page.hidden = position !== index;
   }
   back.hidden = index === 0;
-  restart.hidden = index < 7;
+  restart.hidden = index === 0;
   pages[index].querySelector("h1, h2").focus({ preventScroll: true });
   window.scrollTo(0, 0);
   if (pages[index].matches("[data-type-card]")) startCardTyping(pages[index]);

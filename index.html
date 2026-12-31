@@ -11,7 +11,10 @@
 <body>
   <main class="postcard">
     <canvas id="fireworks" aria-hidden="true"></canvas>
-    <button class="back back-top" id="back" type="button" hidden>← back</button>
+    <nav class="top-actions" aria-label="site navigation">
+      <button class="top-action" id="back" type="button" hidden>← back</button>
+      <button class="top-action" id="restart" type="button" hidden>restart ↺</button>
+    </nav>
 
     <div class="stage">
       <section class="screen intro" data-page>
@@ -159,8 +162,5 @@ your keibeibei</p>
     <p class="outro-hint" id="outro-hint" hidden>drag the photos ♡</p>
     <p class="visually-hidden" id="photo-keyboard-help">use the arrow keys to move a photo</p>
   </main>
-  <footer class="postcard-bottom">
-    <button class="back" id="restart" type="button" hidden>Start over ↺</button>
-  </footer>
 </body>
 </html>
