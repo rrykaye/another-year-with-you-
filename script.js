@@ -7,13 +7,11 @@ const media = {
   "memory.jpg": "photos/polaroid-01.webp",
   "new-year.jpg": "photos/polaroid-02.webp",
   "seal.jpg": "seal.jpg",
-  song: "ill-be.mp3",
 };
 
 const pages = [...document.querySelectorAll("[data-page]")];
 const back = document.querySelector("#back");
 const restart = document.querySelector("#restart");
-const player = document.querySelector("#player");
 const visitedPages = [0];
 
 function showPage(index) {
@@ -24,19 +22,17 @@ function showPage(index) {
   }
   back.hidden = index === 0;
   restart.hidden = index < 7;
-  player.hidden = index < 5;
-  updatePlayer();
   pages[index].querySelector("h1, h2").focus({ preventScroll: true });
   window.scrollTo(0, 0);
   if (pages[index].matches("[data-type-card]")) startCardTyping(pages[index]);
   updateLetterPopups(pages[index].matches(".letter-step"));
+  if (canvasSize) refreshFireworks();
   if (index >= 7) launchFireworks();
 }
 
 for (const button of document.querySelectorAll("[data-go]")) {
   button.addEventListener("click", () => {
     const index = Number(button.dataset.go);
-    if (index === 1 && !musicStarted && !song.error) startMusic();
     sparkleFrom(button);
     visitedPages.push(index);
     showPage(index);
@@ -54,9 +50,6 @@ document.querySelector("#previous-letter").addEventListener("click", goBack);
 restart.addEventListener("click", () => {
   visitedPages.splice(1);
   resetLetter();
-  song.pause();
-  if (song.readyState > 0) song.currentTime = 0;
-  musicStarted = false;
   showPage(0);
 });
 
@@ -83,78 +76,6 @@ for (const slot of document.querySelectorAll("[data-photo]")) {
   photo.addEventListener("load", () => slot.replaceChildren(photo), { once: true });
   photo.src = source;
 }
-
-const song = document.querySelector("#song");
-const play = document.querySelector("#play");
-const soundToggle = document.querySelector("#sound-toggle");
-const trackLink = document.querySelector("#track-link");
-const audioStatus = document.querySelector("#audio-status");
-const songFile = document.querySelector("#song-file");
-let musicStarted = false;
-let localSongUrl;
-
-song.src = media.song;
-
-function updatePlayer() {
-  const playing = !song.paused && !song.ended;
-  player.classList.toggle("is-playing", playing);
-  soundToggle.hidden = !player.hidden;
-  const label = playing ? "Pause song" : song.error ? "Choose an MP3" : "Play song";
-  for (const button of [play, soundToggle]) {
-    button.textContent = playing ? "Ⅱ" : "▶";
-    button.setAttribute("aria-label", label);
-    button.title = label;
-    button.setAttribute("aria-pressed", String(playing));
-  }
-}
-
-async function startMusic() {
-  try {
-    await song.play();
-    trackLink.hidden = true;
-    audioStatus.textContent = "";
-  } catch (error) {
-    if (error.name === "NotSupportedError" || song.error) showMissingSong();
-  }
-}
-
-function toggleMusic() {
-  if (!song.paused) {
-    song.pause();
-    return;
-  }
-  if (song.error) {
-    songFile.click();
-    return;
-  }
-  startMusic();
-}
-
-play.addEventListener("click", toggleMusic);
-soundToggle.addEventListener("click", toggleMusic);
-songFile.addEventListener("change", () => {
-  const file = songFile.files[0];
-  if (!file) return;
-  if (localSongUrl) URL.revokeObjectURL(localSongUrl);
-  localSongUrl = URL.createObjectURL(file);
-  song.src = localSongUrl;
-  songFile.value = "";
-  startMusic();
-});
-function showMissingSong() {
-  trackLink.hidden = false;
-  audioStatus.textContent = "Choose your copy of I’ll Be to play it.";
-  updatePlayer();
-}
-song.addEventListener("error", showMissingSong);
-song.addEventListener("play", () => {
-  musicStarted = true;
-  updatePlayer();
-});
-for (const event of ["pause", "ended"]) {
-  song.addEventListener(event, updatePlayer);
-}
-startMusic();
 
 const canvas = document.querySelector("#fireworks");
 const context = canvas.getContext("2d");
@@ -252,20 +173,18 @@ for (const line of document.querySelectorAll("[data-type]")) {
   line.replaceChildren(original, typed);
 }
 
-function typeCharacters(characters, write, finish, batchSize = 1) {
+function typeCharacters(characters, write, finish) {
   let timer;
   let count = 0;
 
   function tick() {
-    const nextCount = Math.min(count + batchSize, characters.length);
-    const chunk = characters.slice(count, nextCount).join("");
-    count = nextCount;
-    write(chunk);
+    const character = characters[count++];
+    write(character);
     if (count === characters.length) {
       finish();
       return;
     }
-    const pause = /[.!?…]$/.test(chunk) ? 175 : /,$|\n/.test(chunk) ? 100 : 0;
+    const pause = /[.!?…]/.test(character) ? 175 : /[,\n]/.test(character) ? 100 : 0;
     timer = window.setTimeout(tick, 19 + Math.random() * 23 + pause);
   }
 
@@ -359,11 +278,28 @@ function finishReveal() {
   letter.classList.add("is-typing");
   nextLetter.disabled = true;
   typedLetter.hidden = false;
-  typedLetter.textContent = "";
-  const batchSize = Math.max(1, Math.ceil(letterCharacters.length / 650));
-  cancelLetterTyping = typeCharacters(letterCharacters, chunk => {
-    typedLetter.textContent += chunk;
-  }, completeTyping, batchSize);
+  const text = document.createTextNode("");
+  typedLetter.replaceChildren(text);
+  const startedAt = performance.now();
+  const duration = Math.min(8500, letterCharacters.length * 24);
+  let count = 0;
+  let lastUpdate = 0;
+  let typingFrame;
+
+  function renderLetter(now) {
+    const progress = Math.min(1, Math.max(0, now - startedAt) / duration);
+    if (now - lastUpdate >= 32 || progress === 1) {
+      const nextCount = Math.floor(progress * letterCharacters.length);
+      if (nextCount > count) text.appendData(letterCharacters.slice(count, nextCount).join(""));
+      count = nextCount;
+      lastUpdate = now;
+    }
+    if (progress === 1) completeTyping();
+    else typingFrame = requestAnimationFrame(renderLetter);
+  }
+
+  typingFrame = requestAnimationFrame(renderLetter);
+  cancelLetterTyping = () => cancelAnimationFrame(typingFrame);
 }
 
 letter.addEventListener("animationend", event => {
@@ -378,7 +314,7 @@ openLetter.addEventListener("click", () => {
   sparkleFrom(openLetter);
   openLetter.disabled = true;
   openLetter.classList.add("is-opening");
-  openingTimer = window.setTimeout(revealLetter, 310);
+  openingTimer = window.setTimeout(revealLetter, 175);
 });
 
 reducedMotion.addEventListener("change", () => {
@@ -477,7 +413,7 @@ function draw(now) {
       burst(width * .52, height * .12, size * .68, .44, 1 - progress, "#ffc5c9");
     }
   }
-  if (!reducedMotion.matches) frame = requestAnimationFrame(draw);
+  if (!reducedMotion.matches && letterPopups.hidden) frame = requestAnimationFrame(draw);
 }
 
 function refreshFireworks() {
